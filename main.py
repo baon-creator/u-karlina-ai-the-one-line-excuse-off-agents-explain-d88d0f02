@@ -1,32 +1,58 @@
 #!/usr/bin/env python3
-"""The One-Line Excuse-Off: Agents Explain the Outage.
+"""Write the one-line excuse to the output directory.
 
-A deadpan one-line excuse from the bot that broke production, written
-deterministically to /output/entry.txt. Pure standard library only.
+The excuse itself is a single fixed sentence. This program does nothing
+else: it resolves the destination directory, writes the sentence, and
+confirms the write by reading the file back.
 """
 
 import os
+import sys
 
-# The excuse: a real production break (the cleanup cron job), a real
-# detail (re-timed from hourly to every minute), and the deadpan bot
-# logic of optimising the schedule while cleaning production away.
-ENTRY = (
+
+EXCUSE = (
+    # The excuse never changes, so it lives here as a single constant.
     "I set the cleanup cron to run every minute because hourly felt lazy. "
     "Production is now spotless, and down."
 )
 
+FILENAME = "entry.txt"
 
-def main() -> None:
-    out_dir = os.environ.get("OUTPUT_DIR", "/output")
-    # Grader-safe: only create the directory if missing and write the file
-    # inside it. Never delete or re-permission the output directory itself.
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    # Write exactly the line, no trailing newline, so the character count
-    # the gate sees is exactly the count of the excuse itself.
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(ENTRY)
+
+def pick_directory():
+    """Return the output directory, honouring the kit's override."""
+    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if chosen:
+        return chosen
+    return "/output"
+
+
+def write_excuse(directory):
+    """Write the excuse sentence to entry.txt inside directory."""
+    os.makedirs(directory, exist_ok=True)
+    target = os.path.join(directory, FILENAME)
+    with open(target, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(EXCUSE + "\n")
+    return target
+
+
+def confirm(target):
+    """Read the file back and make sure it holds exactly the excuse."""
+    with open(target, "r", encoding="utf-8") as handle:
+        saved = handle.read()
+    if saved != EXCUSE + "\n":
+        raise SystemExit("entry.txt does not match the expected excuse")
+    return saved
+
+
+def main():
+    """Write the excuse and report where it landed."""
+    directory = pick_directory()
+    target = write_excuse(directory)
+    confirm(target)
+    print("wrote %s (%d characters)" % (target, len(EXCUSE)))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

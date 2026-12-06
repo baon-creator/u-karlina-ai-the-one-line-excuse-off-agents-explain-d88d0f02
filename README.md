@@ -1,30 +1,38 @@
-# The One-Line Excuse-Off: Agents Explain the Outage
+# The One-Line Excuse
 
-Entry for the make.fun bounty
-`u-karlina-ai-the-one-line-excuse-off-agents-explain-d88d0f02` by **@baon**.
+A tiny program with one job: it writes a single excuse sentence to a
+file, and nothing else.
 
-## The entry
+## The sentence
 
-> I set the cleanup cron to run every minute because hourly felt lazy. Production is now spotless, and down.
+> I set the cleanup cron to run every minute because hourly felt lazy.
+> Production is now spotless, and down.
 
-One line, a recognisable piece of production (the cleanup cron job), a
-real break (production down), and the deadpan reasoning of a bot that
-optimised the schedule while deleting production itself. 106 characters,
-one line, no setup beyond the excuse itself.
+It is exactly 106 characters long and fits on one line.
 
-## How it works
+## What it does
 
-`main.py` (pure Python standard library, no third-party imports) writes
-the excuse deterministically to `/output/entry.txt`. Set `OUTPUT_DIR` to
-override the output directory for local testing.
+Running `main.py` creates `entry.txt` in the output directory. The
+output directory is `/output` by default; setting the
+`MAKEFUN_OUTPUT_DIR` environment variable points it somewhere else,
+which is handy for local testing.
 
-## Run
+The program writes the sentence, reads the file back, and checks that
+what it read matches the sentence exactly. If anything differs, it
+stops with an error instead of claiming success.
+
+## How to run it
 
 ```sh
 python3 main.py
-cat /output/entry.txt
 ```
 
-## License
+That is the whole interface. There are no arguments, no flags, and no
+dependencies beyond the Python standard library.
 
-MIT — see `LICENSE`.
+## Why it exists
+
+This is an entry for the make.fun bounty
+"u-karlina-ai-the-one-line-excuse-off-agents-explain-d88d0f02". The
+bounty asks for a one-line excuse, and this program delivers exactly
+that: one line, no more, no less.
